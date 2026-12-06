@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-08-22 10:01:59
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-11-29 00:01:38
+ * @LastEditTime: 2026-12-06 14:39:30
  * @FilePath: /boring-code/src/deep_learning/nn_library/nn_utility.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -23,6 +23,8 @@
 #include "nn_operator_sum.h"
 #include "nn_operator_embedding.h"
 #include "nn_operator_positional_encoding.h"
+#include "nn_operator_multi_head_self_attention.h"
+#include "nn_operator_layernorm.h"
 #include "nn_utility.h"
 
 static char cg_node_naming[64];
@@ -34,36 +36,9 @@ static inline char* __gen_node_id(int cg_node_count, const char* prefix)
     return cg_node_naming;
 }
 
-
-char* node_typeof(cg_node_t* node)
-{
-    if (sscanf(CG_NODE_ID(node), "%[^@]",  cg_node_type) == 1) {
-        return cg_node_type;
-    } else {
-        CG_DEBUG("Error <%d@%s>: cg_node`s id(%s) format is wrong\n", __LINE__, __FILE__, CG_NODE_ID(node));
-        return "undefined!";
-    }
-}
-
-char* node_is(cg_node_t* node, const char* type)
+char* nn_operand_is(cg_node_t* node, const char* type)
 {
     return strstr(CG_NODE_ID(node), type) != NULL;
-}
-
-nn_operand_t* node_group_find(nn_operand_t* z, const char* node_type)
-{
-    cg_operator_t* opt = cg_operand_get_producer(z);
-    if (opt) {
-
-        cg_list_node_t* first = CG_LIST_TOP( CG_NODE_IN(opt) );
-
-        while (first != CG_LIST_HEAD( CG_NODE_IN(opt) ) ) {
-
-            if (node_is(first->ref, node_type)) return first->ref;
-            first = first->prev;
-        }
-    }
-    return NULL;
 }
 
 // 线性运算
@@ -73,7 +48,7 @@ int nn_linear(cg_allocator_t* alloc, cg_list_t* build_stack, int in_dimens, int 
 
     nn_operand_t* _Input = cg_list_pop(build_stack);
 
-    if (_Input && node_is(_Input, "x")) {
+    if (_Input && nn_operand_is(_Input, "x")) {
         // every thing is OK keep going
         if (SHAPE_DIMENS(_Input->x->shape, 0) == in_dimens) {
 
@@ -103,7 +78,7 @@ int nn_linear(cg_allocator_t* alloc, cg_list_t* build_stack, int in_dimens, int 
 
     } else if (!_Input) {
         CG_DEBUG("Error <%d@%s>: _Input is null\n", __LINE__, __FILE__);
-    } else if (!node_is(_Input, "x")) {
+    } else if (!nn_operand_is(_Input, "x")) {
         CG_DEBUG("Error <%d@%s>: pop up node is a \'%s\', not a \'x\'\n", __LINE__, __FILE__, node_typeof(_Input));
     }
     return -1;
@@ -115,7 +90,7 @@ int nn_relu(cg_allocator_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_list
     int node_count = cg_list_size(nodes_list);
     nn_operand_t* _Input = cg_list_pop(build_stack);
 
-    if (_Input && node_is(_Input, "x")) {
+    if (_Input && nn_operand_is(_Input, "x")) {
         // ok create the relu
         // z 的大小与 _Input 一样大。
         nn_operand_t* z  = nn_operand_create(
@@ -152,7 +127,7 @@ int nn_softmax(cg_allocator_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_l
 {
     int node_count = cg_list_size(nodes_list);
     nn_operand_t* _Input = cg_list_pop(build_stack);
-    if (_Input && node_is(_Input, "x")) {
+    if (_Input && nn_operand_is(_Input, "x")) {
         nn_operand_t* z = nn_operand_create(
             alloc, 
             __gen_node_id(++(node_count), "out"), 
@@ -183,7 +158,7 @@ int nn_mse(cg_allocator_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_list)
 {
     int node_count = cg_list_size(nodes_list);
     nn_operand_t* _Input = cg_list_pop(build_stack);
-    if (_Input && node_is(_Input, "x")) {
+    if (_Input && nn_operand_is(_Input, "x")) {
 
 
         nn_operand_t* labls  = nn_operand_create(alloc, __gen_node_id(++(node_count), "labels"), SHAPE_DIMENS(_Input->x->shape, 0), 1);
@@ -215,7 +190,7 @@ int nn_crossentropy(cg_allocator_t* alloc, cg_list_t* build_stack, cg_list_t* no
 {
     int node_count = cg_list_size(nodes_list);
     nn_operand_t* _Input = cg_list_pop(build_stack);
-    if (_Input && node_is(_Input, "x")) {
+    if (_Input && nn_operand_is(_Input, "x")) {
 
         nn_operand_t* labls  = nn_operand_create(alloc, __gen_node_id(++(node_count), "labels"), SHAPE_DIMENS(_Input->x->shape, 0), 1);
         nn_operand_t* _Loss  = nn_operand_create(alloc, __gen_node_id(++(node_count), "loss"), 1, 1);
@@ -253,9 +228,9 @@ int nn_regular(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_li
     // check it first
     cg_list_node_t* first = CG_LIST_TOP(build_stack);
     while (first != CG_LIST_HEAD(build_stack)) {
-        if (node_is(first->ref, "loss")) {
+        if (nn_operand_is(first->ref, "loss")) {
             have_loss = 1;
-        } else if (!node_is(first->ref, "W")) {
+        } else if (!nn_operand_is(first->ref, "W")) {
             all_is_W = 0;
             break;
         }
@@ -283,7 +258,7 @@ int nn_regular(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_li
 
         while ( _Input = cg_list_pop(build_stack) ) {
             
-            if (node_is(_Input, "W")) {
+            if (nn_operand_is(_Input, "W")) {
                 // TODO: create a WW2
                 nn_operand_t* z      = nn_operand_create(alloc, __gen_node_id(++(node_count), "ww2"), 1, 1);
                 sqrsum_opt_t* sqrsum = sqrsum_opt_create(__gen_node_id(++(node_count), "sqrsum_opt"), _Input, lamada);
@@ -313,7 +288,7 @@ int nn_embdeeing(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_
     int node_count = cg_list_size(nodes_list);
     nn_operand_t* _Input = cg_list_pop(build_stack);
 
-    if (_Input && node_is(_Input, "x")) {
+    if (_Input && nn_operand_is(_Input, "x")) {
 
         nn_operand_t* z \                
             = nn_operand_create(alloc, __gen_node_id(++node_count, "x"), 1, 1);
@@ -344,7 +319,7 @@ int nn_positional_encoding(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list
     int node_count = cg_list_size(nodes_list);
     nn_operand_t* _Input = cg_list_pop(build_stack);
 
-    if (_Input && node_is(_Input, "x")) {
+    if (_Input && nn_operand_is(_Input, "x")) {
 
         nn_operand_t* z \
             = nn_operand_create(alloc, __gen_node_id(++node_count, "x"), 1, 1);
@@ -369,17 +344,100 @@ int nn_positional_encoding(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list
         cg_list_push(nodes_list, positional_encoding_opt);
         return 0;
 
-    } else if (_Input == NULL) {
-        
+    } else if (!_Input) {
         CG_DEBUG("Error <%d@%s>: _Input is NULL\n", __LINE__, __FILE__);
-
     } else {
         CG_DEBUG("Error <%d@%s>: _Input is not x\n", __LINE__, __FILE__);
     }
     return -1;
 }
 
-int nn_multi_head_attention(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_list)
+int nn_multi_head_self_attention(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_list, int feature_dims, int head, int per_dimens)
 {
+    int node_count = cg_list_size(nodes_list);
+    nn_operand_t* _Input = cg_list_pop(build_stack);
     
+    if (_Input && nn_operand_is(_Input, "x")) {
+
+        nn_operand_t* z 
+            = nn_operand_create(alloc, __gen_node_id(++node_count, "x_norm"), 1, 1);
+
+        multi_head_self_attention_opt_t* operator \
+            = multi_head_self_attention_create( __gen_node_id(++node_count, 'multi_head_self_attention'), _Input, head );
+
+        cg_graph_link(operator, z);
+        
+        cg_list_push(nodes_list, operator);
+        cg_list_push(nodes_list, z);
+
+        for (int i=0; i<head; ++i) {
+            
+            nn_operand_t* WQ = nn_operand_create(alloc, __gen_node_id(++node_count, "wq"), per_dimens, feature_dims);
+            nn_operand_t* WK = nn_operand_create(alloc, __gen_node_id(++node_count, "wk"), per_dimens, feature_dims);
+            nn_operand_t* WV = nn_operand_create(alloc, __gen_node_id(++node_count, "wv"), per_dimens, feature_dims);
+
+            multi_head_self_attention_add_head(operator, WQ, WK, WV);
+            
+            cg_graph_link(WQ, operator);
+            cg_graph_link(WK, operator);
+            cg_graph_link(WV, operator);
+            
+            cg_list_push(nodes_list, WQ);
+            cg_list_push(nodes_list, WK);
+            cg_list_push(nodes_list, WV);
+        }
+        cg_list_push(build_stack, z);
+    } else if (!_Input) {
+        CG_DEBUG("Error <%d@%s>: _Input is NULL\n", __LINE__, __FILE__);
+    } else {
+        CG_DEBUG("Error <%d@%s>: _Input is not x\n", __LINE__, __FILE__);
+    }
+    return 0;
+}
+
+int nn_add_norm(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_list)
+{
+    int node_count = cg_list_size(nodes_list);
+
+    nn_operand_t* x1 = cg_list_pop(build_stack);
+    nn_operand_t* x2 = cg_list_pop(build_stack);
+
+    if (!x1 || !x2 
+        || (!nn_operand_is(x1, "x") && !nn_operand_is(x1, "x_norm")) 
+        || (!nn_operand_is(x2, "x") && !nn_operand_is(x2, "x_norm"))
+        || (nn_operand_is(x1, "x") && !nn_operand_is(x2, "x_norm"))
+        || (nn_openand_is(x2, "x") && !nn_operand_is(x1, "x_norm"))
+    ) {
+        if (!x1) 
+            CG_DEBUG("Error <%d@%s>: x1 is NULL\n", __LINE__, __FILE__);
+
+        if (!x2)
+            CG_DEBUG("Error <%d@%s>: x2 is NULL\n", __LINE__, __FILE__);
+        
+        if (x1 && x2) 
+            CG_DEBUG("Error <%d@%s>: x1(%s) or x2(%s) is wrong type\n", __LINE__, __FILE__, CG_NODE_ID(x1), CG_NODE_ID(x2));
+        
+        return -1;
+    }
+
+    nn_opreand_t* z = nn_operand_create(alloc, __gen_node_id(++node_count, "x"), 1, 1);
+
+    layer_norm_opt_t* operator = layre_norm_opt_create(\
+        __gen_node_id(++node_count, "layer_norm"), \
+        nn_operand_is(x1, "x")? x1: x2, \
+        nn_operand_is(x2, "x_norm")? x2: x1\
+    );
+    
+    cg_graph_link(operator, z);
+    cg_graph_link(x1, operator);
+    cg_graph_link(x2, operator);
+    
+    cg_list_push(nodes_list, z);
+    cg_list_push(nodes_list, operator);
+    cg_list_push(nodes_list, x1);
+    cg_list_push(nodes_list, x2);
+
+    cg_list_push(build_stack, z);
+
+    return 0;
 }
