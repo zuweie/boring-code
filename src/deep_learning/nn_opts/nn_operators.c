@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-08-22 10:01:59
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-12-06 14:39:30
+ * @LastEditTime: 2026-12-27 00:17:55
  * @FilePath: /boring-code/src/deep_learning/nn_library/nn_utility.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -354,44 +354,25 @@ int nn_positional_encoding(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list
 
 int nn_multi_head_self_attention(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_list, int feature_dims, int head, int per_dimens)
 {
-    int node_count = cg_list_size(nodes_list);
-    nn_operand_t* _Input = cg_list_pop(build_stack);
+    // x's dimens = n(batch_size)x64, head 8, W's dimens is 64x64, Wq(i)'s dimens is 64x8
+
+    // Q1 = X dot Wq1 = n(batch_size)x8
+    // K1 = X dot Wk1 = n(batch_size)x8
+    // V1 = W dot Wv1 = n(batch_size)x8
+    // z1 = softmax((Q1 (nx8) dot K1^T (8Xn))/squr(8)) | nxn
+    // z2
+    // ....
+    // z8 = softmax((Q8 (nx8) dot K8^T (8xn))/squr(8))  | nxn
+
+    // attention 1 = z1(nxn) dot V1 (nx8) | nx8
+    // attention 2 = z2(nxn) dot v2 (nx8) | nx8
+    // .
+    // .
+    // .
+    // attention 8 = z8(nxn) dot v8 (nx8) | nx8
+    // multi_head = contact(attention1, attention2, .... attention8) | nx64
+    // z_out = multi_head (nx64) dot W0(64 x 64) | nx64, 这里的 W0 纯粹就是为了 多乘一个参数
     
-    if (_Input && nn_operand_is(_Input, "x")) {
-
-        nn_operand_t* z 
-            = nn_operand_create(alloc, __gen_node_id(++node_count, "x_norm"), 1, 1);
-
-        multi_head_self_attention_opt_t* operator \
-            = multi_head_self_attention_create( __gen_node_id(++node_count, 'multi_head_self_attention'), _Input, head );
-
-        cg_graph_link(operator, z);
-        
-        cg_list_push(nodes_list, operator);
-        cg_list_push(nodes_list, z);
-
-        for (int i=0; i<head; ++i) {
-            
-            nn_operand_t* WQ = nn_operand_create(alloc, __gen_node_id(++node_count, "wq"), per_dimens, feature_dims);
-            nn_operand_t* WK = nn_operand_create(alloc, __gen_node_id(++node_count, "wk"), per_dimens, feature_dims);
-            nn_operand_t* WV = nn_operand_create(alloc, __gen_node_id(++node_count, "wv"), per_dimens, feature_dims);
-
-            multi_head_self_attention_add_head(operator, WQ, WK, WV);
-            
-            cg_graph_link(WQ, operator);
-            cg_graph_link(WK, operator);
-            cg_graph_link(WV, operator);
-            
-            cg_list_push(nodes_list, WQ);
-            cg_list_push(nodes_list, WK);
-            cg_list_push(nodes_list, WV);
-        }
-        cg_list_push(build_stack, z);
-    } else if (!_Input) {
-        CG_DEBUG("Error <%d@%s>: _Input is NULL\n", __LINE__, __FILE__);
-    } else {
-        CG_DEBUG("Error <%d@%s>: _Input is not x\n", __LINE__, __FILE__);
-    }
     return 0;
 }
 
