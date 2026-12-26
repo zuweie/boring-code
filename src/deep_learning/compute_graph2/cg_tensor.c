@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2025-05-24 09:57:39
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-11-29 10:24:43
+ * @LastEditTime: 2026-12-26 16:53:04
  * @FilePath: /boring-code/src/deep_learning/compute_graph2/cg_tensor.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -328,7 +328,7 @@ int cg_tensor_T(cg_tensor_t* thiz)
     return ret;
 }
 
-sub_tensor_t cg_tensor_get_sub (cg_tensor_t* thiz, int axes, ...)
+sub_tensor_t cg_tensor_get_sub(cg_tensor_t* thiz, int axes, ...)
 {
     if (axes <0 || axes > AXIS_AXES(thiz->shape)) {
         CG_DEBUG("Error <%d@%s>: invalid axes(%d)\n", __LINE__, __FILE__, axes);

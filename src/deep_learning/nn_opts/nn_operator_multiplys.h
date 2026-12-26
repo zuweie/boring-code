@@ -1,0 +1,4 @@
+#ifndef __NN_OPERATOR_MULTIPLYS_H__
+#define __NN_OPERATOR_MULTIPLYS_H__
+
+#endif
