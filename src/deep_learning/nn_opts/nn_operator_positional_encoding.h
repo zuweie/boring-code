@@ -11,7 +11,7 @@
 
 #include "deep_learning/compute_graph2/cg_debug.h"
 #include "deep_learning/compute_graph2/cg_operator.h"
-#include "nn_operand.h"
+typedef struct nn_operand nn_operand_t;
 
 typedef struct positional_encoding_opt{
 

@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-03-14 11:35:50
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-11-28 23:40:03
+ * @LastEditTime: 2026-12-27 10:14:46
  * @FilePath: /boring-code/src/deep_learning/nn/nn.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -21,12 +21,12 @@
 #include "deep_learning/compute_graph2/cg_operand.h"
 #include "deep_learning/compute_graph2/cg_operator.h"
 
-#include "deep_learning/nn_library/nn_operator_linear.h"
-#include "deep_learning/nn_library/nn_operator_relu.h"
-#include "deep_learning/nn_library/nn_operator_softmax.h"
-#include "deep_learning/nn_library/nn_operator_mse.h"
-#include "deep_learning/nn_library/nn_operator_crossentropy.h"
-#include "deep_learning/nn_library/nn_utility.h"
+#include "deep_learning/nn_opts/nn_operator_linear.h"
+#include "deep_learning/nn_opts/nn_operator_relu.h"
+#include "deep_learning/nn_opts/nn_operator_softmax.h"
+#include "deep_learning/nn_opts/nn_operator_mse.h"
+#include "deep_learning/nn_opts/nn_operator_crossentropy.h"
+#include "deep_learning/nn_opts/nn_operators.h"
 
 #include "dnn_optimizer.h"
 #include "dnn.h"

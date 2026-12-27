@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-11-22 20:10:42
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-12-06 14:31:48
+ * @LastEditTime: 2026-12-27 10:06:23
  * @FilePath: /boring-code/src/deep_learning/nn_library/nn_layernorm.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -11,7 +11,8 @@
 
 #include "deep_learning/compute_graph2/cg_operator.h"
 #include "deep_learning/compute_graph2/cg_debug.h"
-#include "cg_operand.h"
+
+typedef struct nn_operand nn_operand_t;
 
 typedef struct layer_norm_opt {
 

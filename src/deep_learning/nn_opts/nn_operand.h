@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-07-25 23:25:10
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-12-26 22:25:59
+ * @LastEditTime: 2026-12-27 18:20:01
  * @FilePath: /boring-code/src/deep_learning/nn_library/nn_operand.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -35,5 +35,15 @@ static inline nn_operand_t* nn_operand_create(cg_allocator_t* alloc, char* id, i
     operand->x  = cg_tensor_create(alloc, 2, rows, cols);
     operand->Gx = cg_tensor_create(alloc, 2, rows, cols);
     return operand;
+}
+
+static int nn_operand_xrows (nn_operand_t* thiz) 
+{
+    return cg_tensor_shape_dimens(thiz->x->shape, 0);
+}
+
+static int nn_operand_xcols (nn_operand_t* thiz) 
+{
+    return cg_tensor_shape_dimens(thiz->x->shape, 1);
 }
 #endif

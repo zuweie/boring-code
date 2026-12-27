@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-08-22 10:01:59
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-12-27 00:17:55
+ * @LastEditTime: 2026-12-27 21:18:24
  * @FilePath: /boring-code/src/deep_learning/nn_library/nn_utility.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -25,7 +25,7 @@
 #include "nn_operator_positional_encoding.h"
 #include "nn_operator_multi_head_self_attention.h"
 #include "nn_operator_layernorm.h"
-#include "nn_utility.h"
+#include "nn_operators.h"
 
 static char cg_node_naming[64];
 static char cg_node_type[64];
@@ -352,8 +352,9 @@ int nn_positional_encoding(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list
     return -1;
 }
 
-int nn_multi_head_self_attention(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_list, int feature_dims, int head, int per_dimens)
+int nn_multi_head_self_attention(cg_allocate_t* alloc, cg_list_t* build_stack, cg_list_t* nodes_list, int feature_dims, int head)
 {
+    // 整体说明：
     // x's dimens = n(batch_size)x64, head 8, W's dimens is 64x64, Wq(i)'s dimens is 64x8
 
     // Q1 = X dot Wq1 = n(batch_size)x8
@@ -371,8 +372,29 @@ int nn_multi_head_self_attention(cg_allocate_t* alloc, cg_list_t* build_stack, c
     // .
     // attention 8 = z8(nxn) dot v8 (nx8) | nx8
     // multi_head = contact(attention1, attention2, .... attention8) | nx64
-    // z_out = multi_head (nx64) dot W0(64 x 64) | nx64, 这里的 W0 纯粹就是为了 多乘一个参数
-    
+    // z_out = multi_head (nx64) dot W^0(64 x 64) | nx64, 这里 W^0 (64x64) 是为了将这8个头合并出来的矩阵，重新映射，到一个新的矩阵。
+    // 有点融合这 8 个矩阵的意思。
+
+    nn_operand_t* _Input = cg_list_pop(build_stack);
+    if (_Input && nn_operand_is("x")) {
+
+        int node_count  = cg_list_size(nodes_list);
+        int batch_size  = nn_operand_xrows(_Input);
+        int head_dimens = feature_dims / head;
+        
+        for (int i=0; i<head; ++i) {
+
+            // create Wq(i), Wk(i), Wv(i),
+            nn_operand_t* Wq = nn_operand_create(cg_allocator_t* alloc, __gen_node_id(node_count++, "Wq"), batch_size, head_dimens);
+
+
+        }
+
+    } else if (!_Input) {
+        CG_DEBUG("Error <%d@%s>: _Input is NULL\n", __LINE__, __FILE__);
+    } else {
+        CG_DEBUG("Error <%d@%s>: _Input is not x\n", __LINE__, __FILE__);
+    }
     return 0;
 }
 
