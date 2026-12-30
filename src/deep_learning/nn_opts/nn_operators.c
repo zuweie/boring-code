@@ -2,11 +2,12 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-08-22 10:01:59
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-12-27 21:18:24
+ * @LastEditTime: 2026-12-30 22:27:03
  * @FilePath: /boring-code/src/deep_learning/nn_library/nn_utility.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 #include <stdio.h>
+#include <math.h>
 #include "deep_learning/compute_graph2/cg_allocator.h"
 #include "deep_learning/compute_graph2/cg_node.h"
 #include "deep_learning/compute_graph2/cg_graph.h"
@@ -25,6 +26,11 @@
 #include "nn_operator_positional_encoding.h"
 #include "nn_operator_multi_head_self_attention.h"
 #include "nn_operator_layernorm.h"
+#include "nn_operator_add.h"
+#include "nn_operator_multiplys.h"
+#include "nn_operator_dot.h"
+#include "nn_operator_dott.h"
+#include "nn_operator_contact.h"
 #include "nn_operators.h"
 
 static char cg_node_naming[64];
@@ -385,11 +391,108 @@ int nn_multi_head_self_attention(cg_allocate_t* alloc, cg_list_t* build_stack, c
         for (int i=0; i<head; ++i) {
 
             // create Wq(i), Wk(i), Wv(i),
-            nn_operand_t* Wq = nn_operand_create(cg_allocator_t* alloc, __gen_node_id(node_count++, "Wq"), batch_size, head_dimens);
+            nn_operand_t* Wq = nn_operand_create(alloc, __gen_node_id(++node_count, "Wq"), batch_size, head_dimens);
+            nn_operand_t* Wk = nn_operand_create(alloc, __gen_node_id(++node_count, "Wk"), batch_size, head_dimens);
+            nn_operand_t* Wv = nn_operand_create(alloc, __gen_node_id(++node_count, "Wv"), batch_size, head_dimens);
+
+            dot_opt_t* dot_opt_q = dot_opt_create(__gen_node_id(++node_count, "dot_opt"), _Input, Wq);
+            dot_opt_t* dot_opt_k = dot_opt_create(__gen_node_id(++node_count, "dot_opt"), _Input, Wk);
+            dot_opt_t* dot_opt_v = dot_opt_create(__gen_node_id(++node_count, "dot_opt"), _Input, Wv);
+
+            nn_operand_t* Q = nn_operand_create(alloc, __gen_node_id(++node_count, "Q"), batch_size, head_dimens);
+            nn_operand_t* K = nn_operand_create(alloc, __gen_node_id(++node_count, "K"), batch_size, head_dimens);
+            nn_operand_t* V = nn_operand_create(alloc, __gen_node_id(++node_count, "V"), batch_size, head_dimens);
 
 
+            cg_graph_link(_Input, dot_opt_q);
+            cg_graph_link(Wq, dot_opt_q);
+            cg_graph_link(dot_opt_q, Q);
+
+            cg_graph_link(_Input, dot_opt_k);
+            cg_graph_link(Wk, dot_opt_k);
+            cg_graph_link(dot_opt_k, K);
+
+            cg_graph_link(_Input, dot_opt_v);
+            cg_graph_link(Wv, dot_opt_v);
+            cg_graph_link(dot_opt_v, V);
+
+            dott_opt_t* dott_opt = dott_opt_create(__gen_node_id(++node_count, "dott_opt"), Q, K);
+            nn_operand_t* z1 = nn_operand_create(alloc, __gen_node_id(++node_count, "x"), batch_size, batch_size);
+            
+            cg_graph_link(Q, dott_opt);
+            cg_graph_link(K, dott_opt);
+            cg_graph_link(dott_opt, z1);
+            
+            multiplys_opt_t* multiplys_opt = multiplys_opt_create(__gen_node_id(++node_count, "multiplys_opt"), z1, sqrt(head_dimens));
+            nn_operand_t* z2 = nn_operand_create(alloc, __gen_node_id(++node_count, "x"), batch_size, batch_size);
+
+            cg_graph_link(z1, multiplys_opt);
+            cg_graph_link(multiplys_opt, z2);
+
+            softmax_opt_t* softmax_opt = softmax_opt_create(__gen_node_id(++node_count, "softmax_opt"), z2);
+            nn_operand_t* z3 = nn_operand_create(alloc, __gen_node_id(++node_count, "x"), batch_size, batch_size);
+
+            cg_graph_link(z2, softmax_opt);
+            cg_graph_link(softmax_opt, z3);
+            
+            dot_opt_t* dot_opt = dot_opt_create(__gen_node_id(++node_count, "dot_opt"), z3, V);
+            nn_operand_t* z4   = nn_operand_create(alloc, __gen_node_id(++node_count, "x"), batch_size, head_dimens);
+
+            cg_graph_link(z3, dot_opt);
+            cg_graph_link(V, dot_opt);
+            cg_graph_link(dot_opt, z4);
+
+            cg_list_push(build_stack, z4);
+
+            cg_list_push(nodes_list, Wq);
+            cg_list_push(nodes_list, Wk);
+            cg_list_push(nodes_list, Wv);
+
+            cg_list_push(nodes_list, dot_opt_q);
+            cg_list_push(nodes_list, dot_opt_k);
+            cg_list_push(nodes_list, dot_opt_v);
+
+            cg_list_push(nodes_list, Q);
+            cg_list_push(nodes_list, K);
+            cg_list_push(nodes_list, V);
+
+            cg_list_push(nodes_list, dott_opt);
+            cg_list_push(nodes_list, z1);
+            cg_list_push(nodes_list, multiplys_opt);
+            cg_list_push(nodes_list, z2);
+            cg_list_push(nodes_list, softmax_opt);
+            cg_list_push(nodes_list, z3);
+            cg_list_push(nodes_list, dot_opt);
+            cg_list_push(nodes_list, z4);
         }
 
+        // contact head here
+        contact_opt_t* contact_opt = contact_opt_create(__gen_node_id(++node_count, "contact_opt"));
+        for (int i=0; i<head; ++i) {
+            nn_operand_t* z = (nn_operand_t*) cg_list_pop(build_stack);
+            contact_opt_add_operand(contact_opt, z);
+            cg_graph_link(z, contact_opt);
+        }
+        nn_operand_t* z5 = nn_operand_create(alloc, __gen_node_id(++node_count, "x"), batch_size, feature_dims);
+        cg_graph_link(contact_opt, z5);
+
+        nn_operand_t* W0 = nn_operand_create(alloc, __gen_node_id(++node_count, "w"), feature_dims, feature_dims);
+        dot_opt_t* dot_opt1 = dot_opt_create(__gen_node_id(++node_count, "dot_opt"), z5, W0);
+
+        cg_graph_link(z5, dot_opt1);
+        cg_graph_link(W0, dot_opt1);
+        
+        nn_operand_t* z6 = nn_operand_create(alloc, __gen_node_id(++node_count, "x"), feature_dims, feature_dims);
+        cg_graph_link(dot_opt1, z6);
+
+        cg_list_push(build_stack, z6);
+
+        cg_list_push(nodes_list, contact_opt);
+        cg_list_push(nodes_list, z5);
+        cg_list_push(nodes_list, W0);
+        cg_list_push(nodes_list, dot_opt1);
+        cg_list_push(nodes_list, z6);
+        return 0;
     } else if (!_Input) {
         CG_DEBUG("Error <%d@%s>: _Input is NULL\n", __LINE__, __FILE__);
     } else {
