@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-03-14 11:35:50
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-12-27 10:14:46
+ * @LastEditTime: 2027-01-01 00:12:02
  * @FilePath: /boring-code/src/deep_learning/nn/nn.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -65,8 +65,10 @@ int dnn_init(dnn_t* nn, int features)
 
 int dnn_reset(dnn_t* nn)
 {
-    cg_list_recycle(nn->nodes_list, __recycle_node);
-    cg_list_recycle(nn->build_stack, NULL);
+    cg_list_t* node_list = cg_list_create();
+    cg_graph_to_list(nn->_Loss, node_list);
+    cg_list_recycle(node_list, __recycle_node);
+    
     cg_allocator_reset(&nn->alloc);
     return 0;
 }

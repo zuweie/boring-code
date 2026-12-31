@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2025-05-24 17:57:53
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-07-25 19:05:23
+ * @LastEditTime: 2026-12-31 23:44:02
  * @FilePath: /boring-code/src/deep_learning/compute_graph2/cg_graph.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%A
  */
@@ -91,6 +91,19 @@ static int __deep_first_search(cg_vertex_t* p_start, cg_vertex_t* p_end, cg_hash
     return 0;
 }
 
+static int __graph_vertex_to_list(cg_vertex_t* vertex, cg_hash_t* marker) 
+{
+    if (!cg_hash_has(marker, vertex->id)) {
+        cg_list_node_t* first = CG_LIST_TOP(vertex->in);
+        while (first != CG_LIST_HEAD(vertex->in)) {
+            __graph_vertex_to_list((cg_vertex_t*) first->ref, vertex_list, marker);
+            first = first->prev;
+        }
+        cg_hash_set(marker, vertex->id, vertex);
+    }
+    return 0;
+}
+
 int cg_graph_init(cg_graph_t* p_graph)
 {
     p_graph->vertexes = cg_hash_create(&__vertex_hash, &__vertex_cmp);
@@ -155,6 +168,15 @@ int cg_graph_search_paths(cg_vertex_t* p_start, cg_vertex_t* p_end, cg_list_t* p
     cg_list_recycle(p_searching, NULL);
     cg_hash_recycle(p_marker, NULL);
     p_searching = NULL;
+    return 0;
+}
+
+int cg_graph_to_list(cg_vertex_t* p_graph, cg_list_t* list)
+{
+    cg_hash_t* marker = cg_hash_create(__marker_hash, __marker_cmp);
+    __graph_vertex_to_list(p_graph, marker);
+    cg_hash_to_list(marker, list);
+    cg_hash_recycle(marker, NULL);
     return 0;
 }
 

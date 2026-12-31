@@ -2,22 +2,24 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-09-06 11:54:12
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-12-27 10:09:27
+ * @LastEditTime: 2026-12-31 16:51:57
  * @FilePath: /boring-code/src/deep_learning/nn_library/nn_operator_sqrsum.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-#ifndef __NN_OPERATOR_SQRSUM_H__
-#define __NN_OPERATOR_SQRSUM_H__
+#ifndef __NN_OPT_SQRSUM_H__
+#define __NN_OPT_SQRSUM_H__
 
+#include "deep_learning/compute_graph2/cg_graph.h"
 #include "deep_learning/compute_graph2/cg_debug.h"
 #include "deep_learning/compute_graph2/cg_operator.h"
-typedef struct nn_operand nn_operand_t;
+
+typedef struct nn_var nn_var_t;
 
 typedef struct  sqrsum_opt
 {
     cg_operator_t operator;
     float lamada;
-    nn_operand_t* x;
+    nn_var_t* x;
 
 } sqrsum_opt_t;
 
@@ -35,13 +37,16 @@ static inline __sqrsum_diff(cg_operator_t* thiz, cg_operand_t* variant, cg_opera
     return 0;
 }
 
-static inline sqrsum_opt_t* sqrsum_opt_create(const char* id, cg_operand_t* variant, float lamada) 
+static inline sqrsum_opt_t* sqrsum_opt_create(const char* id, nn_var_t* variant, float lamada) 
 {
-    sqrsum_opt_t* sqrsum_opt = (sqrsum_opt_t*) malloc (sizeof(sqrsum_opt_t));
-    sqrsum_opt->x            = variant;
-    sqrsum_opt->lamada       = lamada;
-    cg_operator_init(sqrsum_opt, id, __sqrsum_calc, __sqrsum_diff, NULL);
-    return sqrsum_opt;
+    sqrsum_opt_t* opt = (sqrsum_opt_t*) malloc (sizeof(sqrsum_opt_t));
+    cg_operator_init(opt, id, __sqrsum_calc, __sqrsum_diff, NULL);
+    opt->x            = variant;
+    opt->lamada       = lamada;
+    
+    cg_graph_link(variant, opt);
+
+    return opt;
 }
 
 #endif
