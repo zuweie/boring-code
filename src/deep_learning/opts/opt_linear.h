@@ -2,12 +2,12 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-03-15 13:06:19
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-12-31 16:08:42
- * @FilePath: /boring-code/src/deep_learning/nn_operator/linear_opt.h
+ * @LastEditTime: 2027-01-01 00:30:54
+ * @FilePath: /boring-code/src/deep_learning/operator/linear_opt.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-#ifndef __NN_OPT_LINEAR_H__
-#define __NN_OPT_LINEAR_H__
+#ifndef __OPT_LINEAR_H__
+#define __OPT_LINEAR_H__
 
 #include "deep_learning/compute_graph2/cg_debug.h"
 #include "deep_learning/compute_graph2/cg_list.h"
@@ -15,14 +15,14 @@
 #include "deep_learning/compute_graph2/cg_graph.h"
 #include "deep_learning/compute_graph2/cg_operator.h"
 
-typedef struct nn_var nn_var_t;
+typedef struct var var_t;
 
 typedef struct linear_opt {
 
     cg_operator_t operator;
-    nn_var_t* x;
-    nn_var_t* W;
-    nn_var_t* b;
+    var_t* x;
+    var_t* W;
+    var_t* b;
 
 } linear_opt_t;
 
@@ -32,9 +32,9 @@ static inline int __linear_calc(cg_operator_t* thiz, cg_operand_t* out)
     cg_operand_t* out_operand = (cg_operand_t*) out;
     linear_opt_t* operator    = (linear_opt_t*) thiz;
 
-    nn_var_t* x        = operator->x;
-    nn_var_t* W        = operator->W;
-    nn_var_t* b        = operator->b;
+    var_t* x        = operator->x;
+    var_t* W        = operator->W;
+    var_t* b        = operator->b;
 
     CG_DEBUG("calculate @ %s operator:\n", CG_NODE_ID(operator));
     CG_DEBUG(" %s = %s X %s + %s\n", CG_NODE_ID(out_operand), CG_NODE_ID(W), CG_NODE_ID(x), CG_NODE_ID(b));
@@ -44,9 +44,9 @@ static inline int __linear_calc(cg_operator_t* thiz, cg_operand_t* out)
 static inline int __linear_diff(cg_operator_t* thiz, cg_operand_t* variant, cg_operand_t* in_gard)
 {
     linear_opt_t* operator = (linear_opt_t*) thiz;
-    nn_var_t* x        = operator->x;
-    nn_var_t* W        = operator->W;
-    nn_var_t* b        = operator->b;
+    var_t* x        = operator->x;
+    var_t* W        = operator->W;
+    var_t* b        = operator->b;
     
     CG_DEBUG("differentinate @ %s operator\n", CG_NODE_ID(operator));
     
@@ -70,7 +70,7 @@ static inline int __linear_diff(cg_operator_t* thiz, cg_operand_t* variant, cg_o
     return 0;
 }
 
-static inline linear_opt_t* linear_opt_create(const char* id, nn_var_t* x, nn_var_t* W, nn_var_t* b) 
+static inline linear_opt_t* linear_opt_create(const char* id, var_t* x, var_t* W, var_t* b) 
 {
     linear_opt_t* opt = (linear_opt_t*) malloc (sizeof(linear_opt_t));
     cg_operator_init(opt, id, __linear_calc, __linear_diff, NULL);

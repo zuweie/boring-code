@@ -2,12 +2,12 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-08-22 10:01:50
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-12-26 21:25:21
+ * @LastEditTime: 2027-01-01 00:25:14
  * @FilePath: /boring-code/src/deep_learning/nn_library/nn_utility.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-#ifndef __NN_OPERATORS_H__
-#define __NN_OPERATORS_H__
+#ifndef __OPERATORS_H__
+#define __OPERATORS_H__
 
 typedef struct cg_allocate cg_allocate_t;
 typedef struct cg_list cg_list_t;
