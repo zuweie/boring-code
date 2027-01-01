@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-08-22 10:01:59
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 00:28:16
+ * @LastEditTime: 2027-01-01 17:43:20
  * @FilePath: /boring-code/src/deep_learning/library/utility.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -128,7 +128,7 @@ int mse(cg_allocator_t* alloc, cg_list_t* build_stack)
     if (_Input && node_is(_Input, "x")) {
 
 
-        var_t* labls  = var_create(alloc, node_id("labels"), NULL);
+        var_t* labls  = var(alloc, node_id("labels"), NULL);
         mse_opt_t* mse   = mse_opt_create(node_id("mse_opt"), _Input, labls);
         var_t* _Loss  = var_create(alloc, node_id("loss"), mse);
         cg_list_push(build_stack, _Loss);
@@ -382,4 +382,40 @@ int add_norm(cg_allocate_t* alloc, cg_list_t* build_stack)
     cg_list_push(build_stack, z);
 
     return 0;
+}
+
+int feed_forward(cg_alloc_t* alloc, cg_list_t* build_stack) 
+{
+    var_t* _Input = cg_list_pop(build_stack);
+    if (_Input && node_is(_Input, "x")) {
+
+
+        var_t* W = var_create(alloc, node_id("w"), NULL);
+        var_t* b = var_create(alloc, node_id("b"), NULL);
+        linear_opt_t* linear_opt = linear_opt_create(alloc, _Input, W, b);
+        
+        var_t* z = var_create(alloc, node_id("x"), linear_opt);
+        
+        relu_opt_t* relu_opt = relu_opt_create(node_id("relu_opt"), z);
+        z = var_create(alloc, node_id("x"), relu_opt);
+
+        W = var_create(alloc, node_id("w"), NULL);
+        b = var_create(alloc, node_id("b"), NULL);
+        
+        linear_opt_t* linear_opt = linear_opt_create(alloc, z, W, b);
+        z = var_create(alloc, node_id("x"), linear_opt);
+        cg_list_push(build_stack, z);
+
+        return 0;
+    } else if (!_Input) {
+
+        CG_DEBUG("Error <%d@%s>: _Input is null\n", __LINE__, __FILE__);
+
+    } else {
+        
+        CG_DEBUG("Error <%d@%s>: _Input is not a x"\n, __LINE__, __FILE__);
+
+    }
+
+    return -1;
 }

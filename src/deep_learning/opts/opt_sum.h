@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-09-06 14:01:12
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 00:31:20
+ * @LastEditTime: 2027-01-01 17:59:37
  * @FilePath: /boring-code/src/deep_learning/library/operator_sum.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -59,7 +59,7 @@ static inline int sum_opt_add_var(sum_opt_t* opt, var_t* variant)
     return cg_list_push(opt->xs, variant);
 }
 
-static inline sum_opt_t* sum_opt_create(const char* id) 
+static inline sum_opt_t* sum_opt(const char* id) 
 {
     sum_opt_t* opt = (sum_opt_t*) malloc (sizeof(sum_opt_t));
     cg_operator_init(sum_opt, id, __sum_calc, __sum_diff, __sum_reset);

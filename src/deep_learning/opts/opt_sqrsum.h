@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-09-06 11:54:12
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 00:31:17
+ * @LastEditTime: 2027-01-01 17:59:32
  * @FilePath: /boring-code/src/deep_learning/library/operator_sqrsum.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -37,7 +37,7 @@ static inline __sqrsum_diff(cg_operator_t* thiz, cg_operand_t* variant, cg_opera
     return 0;
 }
 
-static inline sqrsum_opt_t* sqrsum_opt_create(const char* id, var_t* variant, float lamada) 
+static inline sqrsum_opt_t* sqrsum_opt(const char* id, var_t* variant, float lamada) 
 {
     sqrsum_opt_t* opt = (sqrsum_opt_t*) malloc (sizeof(sqrsum_opt_t));
     cg_operator_init(opt, id, __sqrsum_calc, __sqrsum_diff, NULL);

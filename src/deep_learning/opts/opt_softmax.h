@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-03-15 18:30:21
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 00:31:14
+ * @LastEditTime: 2027-01-01 17:59:27
  * @FilePath: /boring-code/src/deep_learning/operator/softmax_opt.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -46,7 +46,7 @@ static inline int __softmax_diff(cg_operator_t* thiz, cg_operand_t* variant, cg_
     return 0;
 }
 
-static inline softmax_opt_t* softmax_opt_create(const char* id, var_t* variant)
+static inline softmax_opt_t* softmax_opt(const char* id, var_t* variant)
 {
     softmax_opt_t* opt = (softmax_opt_t*) malloc (sizeof(softmax_opt_t));
     cg_operator_init(opt, id, __softmax_calc, __softmax_diff, NULL);

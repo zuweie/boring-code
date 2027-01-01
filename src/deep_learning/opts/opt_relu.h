@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-03-15 15:56:08
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 00:31:10
+ * @LastEditTime: 2027-01-01 17:58:45
  * @FilePath: /boring-code/src/deep_learning/operator/relu_opt.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -45,7 +45,7 @@ static inline int __relu_diff(cg_operator_t* thiz, cg_operand_t* variant, cg_ope
     return 0;
 }
 
-static inline relu_opt_t* relu_opt_create(const char* id, var_t* variant)
+static inline relu_opt_t* relu_opt(const char* id, var_t* variant)
 {
     relu_opt_t* opt = (relu_opt_t*) malloc (sizeof(relu_opt_t));
     cg_operator_init(opt, id, __relu_calc, __relu_diff, NULL);

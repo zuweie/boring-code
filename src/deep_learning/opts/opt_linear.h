@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-03-15 13:06:19
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 00:30:54
+ * @LastEditTime: 2027-01-01 17:58:22
  * @FilePath: /boring-code/src/deep_learning/operator/linear_opt.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -70,7 +70,7 @@ static inline int __linear_diff(cg_operator_t* thiz, cg_operand_t* variant, cg_o
     return 0;
 }
 
-static inline linear_opt_t* linear_opt_create(const char* id, var_t* x, var_t* W, var_t* b) 
+static inline linear_opt_t* linear_opt(const char* id, var_t* x, var_t* W, var_t* b) 
 {
     linear_opt_t* opt = (linear_opt_t*) malloc (sizeof(linear_opt_t));
     cg_operator_init(opt, id, __linear_calc, __linear_diff, NULL);

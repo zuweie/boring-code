@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-12-26 21:18:48
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 00:30:19
+ * @LastEditTime: 2027-01-01 17:55:41
  * @FilePath: /boring-code/src/deep_learning/opts/operator_add.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -49,7 +49,7 @@ static inline int contact_opt_add_var(cg_operator_t* thiz,  var_t* var)
     return 0;
 }
 
-static inline contact_opt_t* contact_opt_create (const char* id)
+static inline contact_opt_t* contact_opt (const char* id)
 {
     contact_opt_t* opt = (contact_opt_t*) malloc (sizeof (contact_opt_t));
     cg_operator_init(opt, id, __contact_opt_calc, __contact_opt_diff, __contact_opt_reset);
