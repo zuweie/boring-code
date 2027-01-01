@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2025-10-20 09:53:47
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2025-11-26 07:49:46
+ * @LastEditTime: 2027-01-01 23:10:28
  * @FilePath: /boring-code/src/reinforce_learning/neural_network_functions.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -17,7 +17,7 @@ static inline float __sigmoid(float x) {
     return 1.f / (1 + exp( -x ));
 }
 
-int relu(matrix2_t* m)
+int rl_relu(matrix2_t* m)
 {
     int number = m->rows * m->cols;
     for (int i=0; i<number; ++i) {
@@ -27,7 +27,7 @@ int relu(matrix2_t* m)
     }
     return 0;
 }
-int gradient_relu(matrix2_t* m)
+int rl_gradient_relu(matrix2_t* m)
 {
     int number = m->rows * m->cols;
     for (int i=0; i<number; ++i) {
@@ -40,7 +40,7 @@ int gradient_relu(matrix2_t* m)
     return 0;
 }
 
-int sigmoid1 (matrix2_t* vec)
+int rl_sigmoid1 (matrix2_t* vec)
 {
     int length = vec->rows * vec->cols;
 
@@ -50,7 +50,7 @@ int sigmoid1 (matrix2_t* vec)
     return 0;
 }
 
-int gradient_sigmoid1 (matrix2_t* vec)
+int rl_gradient_sigmoid1 (matrix2_t* vec)
 {
     int length = vec->rows * vec->cols;
 
@@ -72,7 +72,7 @@ int gradient_useless_output(matrix2_t* m)
     return 0;
 }
 
-float mse(matrix2_t* m1, matrix2_t* m2)
+float rl_mse(matrix2_t* m1, matrix2_t* m2)
 {
     MAT2_POOL_PTR(m1, m1_ptr);
     MAT2_POOL_PTR(m2, m2_ptr);
@@ -92,7 +92,7 @@ float mse(matrix2_t* m1, matrix2_t* m2)
     return (2.f / (float) m1->cols) * result;
 }
 
-int gradient_mse(matrix2_t* m1, matrix2_t* m2)
+int rl_gradient_mse(matrix2_t* m1, matrix2_t* m2)
 {
     // int number = m1->rows * m1->cols;
 
@@ -101,7 +101,7 @@ int gradient_mse(matrix2_t* m1, matrix2_t* m2)
     return 0;
 }
 
-int softmax1(matrix2_t* m1)
+int rl_softmax1(matrix2_t* m1)
 {
     
     float total = 0.f;
@@ -131,7 +131,7 @@ int softmax1(matrix2_t* m1)
     return 0;
 }
 
-int softmax2(matrix2_t* m1)
+int rl_softmax2(matrix2_t* m1)
 {
     
     float total = 0.f;
@@ -154,14 +154,14 @@ int softmax2(matrix2_t* m1)
     return 0;
 }
 
-int gradient_softmax1(matrix2_t* m) 
+int rl_gradient_softmax1(matrix2_t* m) 
 {
     Mat2_fill(m, 1);
     return 0;
 }
 
 
-float crossentropy (matrix2_t* yk, matrix2_t* ak) 
+float rl_crossentropy (matrix2_t* yk, matrix2_t* ak) 
 {
     
     float total = 0.f;
@@ -184,7 +184,7 @@ float crossentropy (matrix2_t* yk, matrix2_t* ak)
     return (1 / ((float) yk->rows)) * total;
 }
 
-int gradient_corssentropy(matrix2_t* ak, matrix2_t* yk)
+int rl_gradient_corssentropy(matrix2_t* ak, matrix2_t* yk)
 {
     Mat2_sub(ak, yk);
     return 0;

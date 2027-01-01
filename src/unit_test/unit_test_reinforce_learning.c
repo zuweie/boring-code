@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2025-08-23 13:39:18
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-02-19 13:28:54
+ * @LastEditTime: 2027-01-01 23:21:38
  * @FilePath: /boring-code/src/unit_test/unit_test_reinforce_learning.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -781,7 +781,7 @@ static void test_nn(void)
     
 
     nn_build(&nn, input_dimens, output_dimens, batch, max_iter, err_stable, alpha, epsilon, layers, neruals, \
-        sigmoid1, gradient_sigmoid1, softmax1, gradient_softmax1, crossentropy, gradient_corssentropy    \
+        rl_sigmoid1, rl_gradient_sigmoid1, rl_softmax1, rl_gradient_softmax1, rl_crossentropy, rl_gradient_corssentropy    \
     );
 
     nn_feed(&nn, datas, labels);
@@ -838,7 +838,7 @@ static void test_function_approximation_for_Q_learning_with_nn(void)
     
     nn_build(\
         &main_nn, input_dimens, output_dimens, batch, max_iter, err_statble, alpha, epsilon, layers, neurals,\
-        sigmoid1, gradient_sigmoid1, useless_output, gradient_useless_output, mse, gradient_mse\
+        rl_sigmoid1, rl_gradient_sigmoid1, useless_output, gradient_useless_output, rl_mse, rl_gradient_mse\
     );
 
     nn_cpy(&target_nn, &main_nn);
@@ -895,12 +895,12 @@ static void test_a2c(void)
 
     nn_build2( \
         &pi_nn, pi_input_dimens, pi_output_dimens, pi_layers, pi_neurals, \
-        relu, gradient_relu, softmax1, NULL
+        rl_relu, rl_gradient_relu, rl_softmax1, NULL
     );
 
     nn_build2 (
         &v_nn, v_input_dimens, v_output_dimens, v_layers, v_neurals,\
-        relu, gradient_relu, useless_output, NULL
+        rl_relu, rl_gradient_relu, useless_output, NULL
     );
     
     nn_weights_he_uniform(&pi_nn);
@@ -961,12 +961,12 @@ static void test_a2c_offline(void)
 
     nn_build2( \
         &pi_nn, pi_input_dimens, pi_output_dimens, pi_layers, pi_neurals, \
-        relu, gradient_relu, softmax1, NULL
+        rl_relu, rl_gradient_relu, rl_softmax1, NULL
     );
 
     nn_build2 (
         &v_nn, v_input_dimens, v_output_dimens, v_layers, v_neurals,\
-        relu, gradient_relu, useless_output, NULL
+        rl_relu, rl_gradient_relu, useless_output, NULL
     );
 
     nn_weights_he_uniform(&pi_nn);
@@ -1023,12 +1023,12 @@ static void test_deterministic_a2c (void)
 
     nn_build2( \
         &mu_nn, mu_input_dimens, mu_output_dimens, mu_layers, mu_neurals, \
-        relu, gradient_relu, useless_output, NULL
+        rl_relu, rl_gradient_relu, useless_output, NULL
     );
 
     nn_build2 (
         &q_nn, q_input_dimens, q_output_dimens, q_layers, q_neurals,\
-        relu, gradient_relu, useless_output, NULL
+        rl_relu, rl_gradient_relu, useless_output, NULL
     );
 
     nn_weights_he_uniform(&mu_nn);
