@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2025-05-24 17:57:53
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-12-31 23:44:02
+ * @LastEditTime: 2027-01-01 20:00:47
  * @FilePath: /boring-code/src/deep_learning/compute_graph2/cg_graph.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%A
  */
@@ -96,7 +96,7 @@ static int __graph_vertex_to_list(cg_vertex_t* vertex, cg_hash_t* marker)
     if (!cg_hash_has(marker, vertex->id)) {
         cg_list_node_t* first = CG_LIST_TOP(vertex->in);
         while (first != CG_LIST_HEAD(vertex->in)) {
-            __graph_vertex_to_list((cg_vertex_t*) first->ref, vertex_list, marker);
+            __graph_vertex_to_list((cg_vertex_t*) first->ref, marker);
             first = first->prev;
         }
         cg_hash_set(marker, vertex->id, vertex);

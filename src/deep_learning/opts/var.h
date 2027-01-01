@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-07-25 23:25:10
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 17:54:10
+ * @LastEditTime: 2027-01-01 22:39:51
  * @FilePath: /boring-code/src/deep_learning/nn_library/nn_operand.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -10,6 +10,7 @@
 #define __VAR_H__
 #include <stdlib.h>
 #include "deep_learning/compute_graph2/cg_graph.h"
+#include "deep_learning/compute_graph2/cg_tensor_shape.h"
 #include "deep_learning/compute_graph2/cg_tensor.h"
 #include "deep_learning/compute_graph2/cg_operand.h"
 
@@ -42,4 +43,13 @@ static inline var_t* var(cg_allocator_t* alloc, const char* id, cg_operator_t* p
     return var;
 }
 
+static inline size_t var_xr(var_t* var) 
+{
+    return SHAPE_DIMENS(var->x, 0);
+}
+
+static inline size_t var_xc(var_t* var)
+{
+    return SHAPE_DIMENS(var->x, 1);
+}
 #endif

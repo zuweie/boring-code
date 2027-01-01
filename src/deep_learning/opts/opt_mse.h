@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-03-15 18:34:49
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 17:58:28
+ * @LastEditTime: 2027-01-01 20:06:16
  * @FilePath: /boring-code/src/deep_learning/library/operator_mse.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%A
  */
@@ -59,7 +59,7 @@ static inline mse_opt_t* mse_opt(const char* id, var_t* variant, var_t* labels) 
     opt->labels = labels;
 
     cg_graph_link(variant, opt);
-    cg_graph_link(labels, opt)
+    cg_graph_link(labels, opt);
     return opt;
 }
 

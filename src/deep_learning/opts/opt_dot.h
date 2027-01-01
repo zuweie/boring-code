@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-12-27 21:24:31
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 17:57:46
+ * @LastEditTime: 2027-01-01 23:03:01
  * @FilePath: /boring-code/src/deep_learning/opts/opt_dot.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -33,7 +33,7 @@ static inline int __dot_opt_calc(cg_operator_t* thiz, cg_operand_t* out)
 static inline int __dot_opt_diff(cg_operator_t* thiz, cg_operand_t* variant, cg_operand_t* in_gard)
 {
     dot_opt_t* opt = (dot_opt_t*) thiz;
-    CG_DEBUG("diff@%s: "\n, CG_NODE_ID(opt))
+    CG_DEBUG("diff@%s: \n", CG_NODE_ID(opt));
     return 0;
 }
 static inline dot_opt_t* dot_opt(const char* id, vars_t* x1, vars_t* x2)

@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-12-26 21:18:48
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 17:42:30
+ * @LastEditTime: 2027-01-01 23:04:51
  * @FilePath: /boring-code/src/deep_learning/nn_opts/nn_operator_add.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -29,7 +29,7 @@ static inline int __add_opt_calc(cg_operator_t* thiz, cg_operand_t* out)
     return 0;
 }
 
-static inline init __add_opt_diff(cg_operator_t* thiz, cg_operand_t* variant, cg_operand_t* in_gard)
+static inline int __add_opt_diff(cg_operator_t* thiz, cg_operand_t* variant, cg_operand_t* in_gard)
 {
     add_opt_t* opt = (add_opt_t*) thiz;
     CG_DEBUG("diff @%s: \n", CG_NODE_ID(opt));

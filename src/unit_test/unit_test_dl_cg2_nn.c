@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-08-16 22:01:02
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2026-11-28 23:36:02
+ * @LastEditTime: 2027-01-01 21:39:52
  * @FilePath: /boring-code/src/unit_test/unit_test_dl_cg2_nn.c
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -50,7 +50,7 @@ static int __dnn_processing(dnn_optimizer_t* thiz)
 
 static int __dnn_step(dnn_optimizer_t* thiz)
 {
-    CG_DEBUG("dnn step, update nn`s weigth, total update %d nodes\n", cg_list_size(thiz->model->nodes_list));
+    CG_DEBUG("dnn step, update nn`s weigth, total update %d nodes\n", 100);
     return 0;
 }
 
@@ -91,9 +91,9 @@ static void test_dnn (void)
     );
 
     // build the neural network 4 * 5 * 3 的神经网络。
-    dnn_linear(&simple_nn, 4, 5);
+    dnn_linear(&simple_nn, 5);
     dnn_relu(&simple_nn);
-    dnn_linear(&simple_nn, 5, 3);
+    dnn_linear(&simple_nn, 3);
     dnn_softcrx(&simple_nn);
     dnn_regular(&simple_nn);
     

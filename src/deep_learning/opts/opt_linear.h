@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-03-15 13:06:19
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 17:58:22
+ * @LastEditTime: 2027-01-01 20:05:39
  * @FilePath: /boring-code/src/deep_learning/operator/linear_opt.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -81,7 +81,7 @@ static inline linear_opt_t* linear_opt(const char* id, var_t* x, var_t* W, var_t
     
     cg_graph_link(x, opt);
     cg_graph_link(W, opt);
-    cg_graph_link(b, opt):
+    cg_graph_link(b, opt);
 
     return opt;
 }

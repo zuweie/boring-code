@@ -2,7 +2,7 @@
  * @Author: zuweie jojoe.wei@gmail.com
  * @Date: 2026-12-30 19:31:12
  * @LastEditors: zuweie jojoe.wei@gmail.com
- * @LastEditTime: 2027-01-01 17:57:57
+ * @LastEditTime: 2027-01-01 23:02:13
  * @FilePath: /boring-code/src/deep_learning/nn_opts/nn_operator_dotT.h
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -33,7 +33,7 @@ static inline int __dott_opt_calc(cg_operator_t* thiz, cg_operand_t* out)
 static inline int __dott_opt_diff(cg_operator_t* thiz, cg_operand_t* variant, cg_operand_t* in_gard)
 {
     dott_opt_t* opt = (dott_opt_t*) thiz;
-    CG_DEBUG("diff@%s: "\n, CG_NODE_ID(opt))
+    CG_DEBUG("diff@%s: \n", CG_NODE_ID(opt));
     return 0;
 }
 static inline dott_opt_t* dott_opt(const char* id, nn_var_t* x1, nn_var_t* x2)
